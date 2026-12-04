@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Etiquetas Sillas - Egresados 7° Año 2026</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <header class="toolbar">
+    <div class="toolbar-inner">
+      <div class="toolbar-top">
+        <div class="title-group">
+          <h1>Etiquetas para Sillas — Egresados 7° Año 2026</h1>
+          <div class="stats" id="statsBar">Cargando...</div>
+        </div>
+        <div class="actions">
+          <button type="button" id="btnEditList">Editar lista</button>
+          <button type="button" class="btn-primary" onclick="window.print()">Imprimir / Guardar PDF</button>
+        </div>
+      </div>
+
+      <div class="controls-grid">
+        <div class="control-item">
+          <label for="filterCourse">Curso:</label>
+          <select id="filterCourse">
+            <option value="ALL">Todos los 7° (124)</option>
+            <option value="7° 1°">7° 1° — Alimentos (34)</option>
+            <option value="7° 2°">7° 2° — Electro (29)</option>
+            <option value="7° 3°">7° 3° — Naval (29)</option>
+            <option value="7° 4°">7° 4° — Electro (32)</option>
+          </select>
+        </div>
+
+        <div class="control-item">
+          <label for="copiesInput">Copias c/u:</label>
+          <input type="number" id="copiesInput" min="1" max="12" value="3" />
+        </div>
+
+        <div class="control-item">
+          <label for="rowsSelect">Filas por A4:</label>
+          <select id="rowsSelect">
+            <option value="7">7 filas (21 etiq. / más altas)</option>
+            <option value="8" selected>8 filas (24 etiq. / recomendado)</option>
+            <option value="9">9 filas (27 etiq. / compactas)</option>
+          </select>
+        </div>
+
+        <div class="control-item">
+          <label for="fontSelect">Letra:</label>
+          <select id="fontSelect">
+            <option value="font-sm">Chica</option>
+            <option value="font-md" selected>Normal (legible)</option>
+            <option value="font-lg">Grande</option>
+          </select>
+        </div>
+
+        <div class="control-item">
+          <label for="borderSelect">Reborde:</label>
+          <select id="borderSelect">
+            <option value="border-dashed" selected>Línea punteada</option>
+            <option value="border-solid">Línea continua</option>
+          </select>
+        </div>
+
+        <label class="checkbox-label">
+          <input type="checkbox" id="separateCourses" checked />
+          Separar cursos en hojas distintas
+        </label>
+
+        <label class="checkbox-label">
+          <input type="checkbox" id="showCourse" />
+          Incluir curso (ej. 7° 2°)
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <main class="preview-container" id="sheetsContainer"></main>
+
+  <div class="modal-backdrop" id="editorModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Editar lista de estudiantes (7° Año)</h2>
+        <button type="button" id="btnCloseModal">Cerrar</button>
+      </div>
+      <div class="modal-tools">
+        <input type="text" id="searchStudent" placeholder="Buscar por apellido o nombre..." />
+        <button type="button" id="btnAddStudent">+ Agregar estudiante</button>
+        <button type="button" id="btnSelectAll">Tildar todos</button>
+      </div>
+      <div class="modal-body" id="studentListContainer"></div>
+      <div class="modal-footer">
+        <span class="modal-hint">Los cambios se aplican al instante en las hojas A4.</span>
+        <button type="button" class="btn-primary" id="btnDoneModal">Listo</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

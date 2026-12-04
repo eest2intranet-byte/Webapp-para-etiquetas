@@ -1,0 +1,369 @@
+:root {
+  --bg: #eef2f6;
+  --panel: #ffffff;
+  --text: #111827;
+  --muted: #4b5563;
+  --primary: #1d4ed8;
+  --primary-hover: #1e40af;
+  --border: #d1d5db;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* --- PANEL DE CONTROL (SOLO PANTALLA) --- */
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.toolbar-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.toolbar-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.title-group h1 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.stats {
+  margin-top: 3px;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.stats strong {
+  color: var(--text);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+button {
+  cursor: pointer;
+  border-radius: 8px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  padding: 9px 15px;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--text);
+  transition: background 0.15s ease;
+}
+
+button:hover {
+  background: #f3f4f6;
+}
+
+.btn-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--primary-hover);
+}
+
+.controls-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  align-items: center;
+  padding-top: 8px;
+  border-top: 1px solid #f0f2f5;
+  font-size: 0.88rem;
+}
+
+.control-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.control-item label {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+select,
+input[type="number"] {
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 0.88rem;
+  background: #fff;
+}
+
+input[type="number"] {
+  width: 58px;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* --- VISTA PREVIA DE HOJAS A4 --- */
+.preview-container {
+  padding: 24px 16px 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.a4-sheet {
+  width: 210mm;
+  height: 297mm;
+  padding: 8mm;
+  background: #ffffff;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.14);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.sheet-grid {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+/* Bordes de corte compartidos (ideal para guillotina o tijera) */
+.sheet-grid.border-dashed {
+  border-top: 1px dashed #666;
+  border-left: 1px dashed #666;
+}
+.sheet-grid.border-dashed .label-card {
+  border-right: 1px dashed #666;
+  border-bottom: 1px dashed #666;
+}
+
+.sheet-grid.border-solid {
+  border-top: 1px solid #888;
+  border-left: 1px solid #888;
+}
+.sheet-grid.border-solid .label-card {
+  border-right: 1px solid #888;
+  border-bottom: 1px solid #888;
+}
+
+.label-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 3mm 3.5mm;
+  overflow: hidden;
+  background: #fff;
+}
+
+.label-name {
+  font-weight: 800;
+  line-height: 1.18;
+  color: #000;
+  text-transform: uppercase;
+  word-break: break-word;
+  margin-bottom: 2.2mm;
+}
+
+.label-specialty {
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #000;
+  border-top: 1px solid #000;
+  padding-top: 1.2mm;
+  min-width: 60%;
+}
+
+/* Escalas de fuente */
+.font-sm .label-name { font-size: 10pt; }
+.font-sm .label-specialty { font-size: 8.5pt; }
+
+.font-md .label-name { font-size: 11.5pt; }
+.font-md .label-specialty { font-size: 9.5pt; }
+
+.font-lg .label-name { font-size: 13pt; }
+.font-lg .label-specialty { font-size: 10.5pt; }
+
+.page-tag {
+  position: absolute;
+  bottom: 2mm;
+  right: 8mm;
+  font-size: 7.5pt;
+  color: #6b7280;
+}
+
+/* --- MODAL EDITOR DE LISTA --- */
+.modal-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.55);
+  z-index: 200;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+}
+
+.modal-backdrop.open {
+  display: flex;
+}
+
+.modal {
+  background: #fff;
+  width: 100%;
+  max-width: 780px;
+  max-height: 88vh;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+}
+
+.modal-header {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.modal-tools {
+  padding: 10px 18px;
+  background: #f9fafb;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.modal-tools input[type="text"] {
+  flex: 1;
+  min-width: 180px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+
+.modal-body {
+  overflow-y: auto;
+  padding: 10px 18px;
+  flex: 1;
+}
+
+.student-row {
+  display: grid;
+  grid-template-columns: 28px 1fr 110px 72px;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.student-row input[type="text"] {
+  width: 100%;
+  padding: 5px 8px;
+  border: 1px solid #e5e7eb;
+  border-radius: 5px;
+  font-size: 0.86rem;
+  text-transform: uppercase;
+}
+
+.modal-footer {
+  padding: 12px 18px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.modal-hint {
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+/* --- CONFIGURACIÓN DE IMPRESIÓN EXACTA A4 --- */
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+
+  .toolbar,
+  .modal-backdrop,
+  .page-tag {
+    display: none !important;
+  }
+
+  .preview-container {
+    padding: 0;
+    gap: 0;
+    display: block;
+  }
+
+  .a4-sheet {
+    box-shadow: none;
+    margin: 0;
+    width: 210mm;
+    height: 297mm;
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .a4-sheet:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+}
