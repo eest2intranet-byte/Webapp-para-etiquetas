@@ -1,17 +1,37 @@
-const COLS = 3;
+const LAYOUTS = {
+  "land-2x5": { orientation: "landscape", cols: 2, rows: 5, widthMm: 297, heightMm: 210, wide: false },
+  "land-2x6": { orientation: "landscape", cols: 2, rows: 6, widthMm: 297, heightMm: 210, wide: false },
+  "port-2x6": { orientation: "portrait",  cols: 2, rows: 6, widthMm: 210, heightMm: 297, wide: false },
+  "port-1x6": { orientation: "portrait",  cols: 1, rows: 6, widthMm: 210, heightMm: 297, wide: true  }
+};
+
+// Íconos SVG minimalistas por especialidad (imprimen nítidos en B&N y color)
+const SPEC_ICONS = {
+  ELECTRO: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>`,
+  NAVAL: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.5"/><line x1="12" y1="7.5" x2="12" y2="21"/><path d="M5 13H2a10 10 0 0 0 20 0h-3"/><line x1="8" y1="10" x2="16" y2="10"/></svg>`,
+  ALIMENTOS: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v7.31L4.72 19.5A2 2 0 0 0 6.48 22h11.04a2 2 0 0 0 1.76-2.5L14 9.31V2"/><line x1="8.5" y1="2" x2="15.5" y2="2"/><line x1="7" y1="15" x2="17" y2="15"/></svg>`
+};
+
 const sheetsContainer = document.getElementById("sheetsContainer");
 const statsBar = document.getElementById("statsBar");
-const filterCourse = document.getElementById("filterCourse");
+const dynamicPageStyle = document.getElementById("dynamicPageStyle");
+
+const layoutPreset = document.getElementById("layoutPreset");
+const stylePreset = document.getElementById("stylePreset");
+const colorMode = document.getElementById("colorMode");
 const copiesInput = document.getElementById("copiesInput");
-const rowsSelect = document.getElementById("rowsSelect");
-const fontSelect = document.getElementById("fontSelect");
-const borderSelect = document.getElementById("borderSelect");
+const filterCourse = document.getElementById("filterCourse");
+const fontScale = document.getElementById("fontScale");
+const cutBorder = document.getElementById("cutBorder");
+const headerText = document.getElementById("headerText");
 const separateCourses = document.getElementById("separateCourses");
 const showCourse = document.getElementById("showCourse");
 
+const configDrawer = document.getElementById("configDrawer");
 const editorModal = document.getElementById("editorModal");
 const studentListContainer = document.getElementById("studentListContainer");
 const searchStudent = document.getElementById("searchStudent");
+const modalCount = document.getElementById("modalCount");
 
 function escapeHtml(text) {
   return String(text)
@@ -21,15 +41,59 @@ function escapeHtml(text) {
     .replace(/"/g, "&quot;");
 }
 
+function getNameSizeClass(name) {
+  if (name.length > 32) return "name-xl";
+  if (name.length > 25) return "name-long";
+  return "";
+}
+
+function buildCardHtml(item, style, eyebrow, includeCourse) {
+  const icon = SPEC_ICONS[item.especialidad] || "";
+  const badgeText = includeCourse ? `${item.especialidad} · ${item.curso}` : item.especialidad;
+  const nameClass = getNameSizeClass(item.nombre);
+  const eyebrowHtml = eyebrow ? `<div class="card-eyebrow">${escapeHtml(eyebrow)}</div>` : "";
+
+  if (style === "style-tech") {
+    return `
+      <div class="label-cell spec-${item.especialidad}">
+        <div class="card-inner">
+          <div class="tech-rail">${icon}</div>
+          <div class="tech-content">
+            ${eyebrowHtml}
+            <div class="card-name ${nameClass}">${escapeHtml(item.nombre)}</div>
+            <div class="card-badge">${escapeHtml(badgeText)}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="label-cell spec-${item.especialidad}">
+      <div class="card-inner">
+        ${eyebrowHtml}
+        <div class="card-name ${nameClass}">${escapeHtml(item.nombre)}</div>
+        <div class="card-badge">${icon}<span>${escapeHtml(badgeText)}</span></div>
+      </div>
+    </div>
+  `;
+}
+
 function renderSheets() {
-  const courseVal = filterCourse.value;
+  const layout = LAYOUTS[layoutPreset.value];
+  const style = stylePreset.value;
+  const mode = colorMode.value;
   const copies = Math.max(1, Math.min(12, parseInt(copiesInput.value, 10) || 3));
-  const rowsPerSheet = parseInt(rowsSelect.value, 10);
-  const fontClass = fontSelect.value;
-  const borderClass = borderSelect.value;
+  const courseVal = filterCourse.value;
+  const fontClass = fontScale.value;
+  const borderClass = cutBorder.value;
+  const eyebrow = headerText.value.trim();
   const splitByCourse = separateCourses.checked && courseVal === "ALL";
   const includeCourse = showCourse.checked;
-  const labelsPerSheet = COLS * rowsPerSheet;
+  const labelsPerSheet = layout.cols * layout.rows;
+
+  // Actualizar orientación de impresión A4 dinámicamente
+  dynamicPageStyle.textContent = `@page { size: A4 ${layout.orientation}; margin: 0; }`;
 
   const filtered = STUDENTS.filter(
     (s) => s.active && (courseVal === "ALL" || s.curso === courseVal)
@@ -69,16 +133,21 @@ function renderSheets() {
   });
 
   const totalLabels = filtered.length * copies;
-  statsBar.innerHTML = `
-    <strong>${filtered.length}</strong> estudiantes &bull;
-    <strong>${totalLabels}</strong> etiquetas (${copies} c/u) &bull;
-    <strong>${pages.length}</strong> hojas A4
-  `;
+  statsBar.textContent = `${filtered.length} alumnos · ${totalLabels} etiq. · ${pages.length} hojas A4`;
 
   if (!pages.length) {
-    sheetsContainer.innerHTML = `<p style="color:#4b5563;">No hay estudiantes seleccionados para imprimir.</p>`;
+    sheetsContainer.innerHTML = `<p style="color:#475569; padding:24px;">No hay estudiantes seleccionados.</p>`;
     return;
   }
+
+  const sheetClasses = [
+    "a4-sheet",
+    layout.orientation,
+    style,
+    mode,
+    fontClass,
+    layout.wide ? "layout-wide" : ""
+  ].filter(Boolean).join(" ");
 
   sheetsContainer.innerHTML = pages
     .map((page, idx) => {
@@ -86,32 +155,50 @@ function renderSheets() {
       for (let i = 0; i < labelsPerSheet; i++) {
         const item = page.items[i];
         if (item) {
-          const sub = includeCourse
-            ? `${item.especialidad} · ${item.curso}`
-            : item.especialidad;
-          cells.push(`
-            <div class="label-card">
-              <div class="label-name">${escapeHtml(item.nombre)}</div>
-              <div class="label-specialty">${escapeHtml(sub)}</div>
-            </div>
-          `);
+          cells.push(buildCardHtml(item, style, eyebrow, includeCourse));
         } else {
-          cells.push(`<div class="label-card"></div>`);
+          cells.push(`<div class="label-cell empty"></div>`);
         }
       }
 
       return `
-        <section class="a4-sheet ${fontClass}">
-          <div class="sheet-grid ${borderClass}" style="grid-template-rows: repeat(${rowsPerSheet}, 1fr);">
-            ${cells.join("")}
+        <div class="sheet-wrapper">
+          <div class="sheet-caption">Hoja ${idx + 1} de ${pages.length} · ${escapeHtml(page.label)}</div>
+          <div class="sheet-scale-box">
+            <section class="${sheetClasses}">
+              <div class="sheet-grid ${borderClass}" style="grid-template-columns: repeat(${layout.cols}, 1fr); grid-template-rows: repeat(${layout.rows}, 1fr);">
+                ${cells.join("")}
+              </div>
+            </section>
           </div>
-          <div class="page-tag">Hoja ${idx + 1} de ${pages.length} (${page.label})</div>
-        </section>
+        </div>
       `;
     })
     .join("");
+
+  fitSheetsToViewport();
 }
 
+// Escala cada hoja A4 para que entre entera en el ancho del celular o PC sin scroll horizontal
+function fitSheetsToViewport() {
+  const layout = LAYOUTS[layoutPreset.value];
+  const pxPerMm = 96 / 25.4;
+  const fullW = layout.widthMm * pxPerMm;
+  const fullH = layout.heightMm * pxPerMm;
+  const availableW = Math.min(window.innerWidth - 24, 960);
+  const scale = Math.min(1, availableW / fullW);
+
+  document.querySelectorAll(".sheet-scale-box").forEach((box) => {
+    box.style.width = `${Math.round(fullW * scale)}px`;
+    box.style.height = `${Math.round(fullH * scale)}px`;
+    const sheet = box.querySelector(".a4-sheet");
+    if (sheet) {
+      sheet.style.transform = `scale(${scale})`;
+    }
+  });
+}
+
+// --- EDITOR DE ESTUDIANTES ---
 function renderEditorList() {
   const q = searchStudent.value.trim().toLowerCase();
   const list = STUDENTS.filter(
@@ -122,23 +209,28 @@ function renderEditorList() {
       s.especialidad.toLowerCase().includes(q)
   );
 
+  const activeCount = STUDENTS.filter((s) => s.active).length;
+  modalCount.textContent = `${activeCount} de ${STUDENTS.length} activos`;
+
   studentListContainer.innerHTML = list
     .map(
       (s) => `
       <div class="student-row">
         <input type="checkbox" ${s.active ? "checked" : ""} onchange="toggleStudent(${s.id}, this.checked)" />
         <input type="text" value="${escapeHtml(s.nombre)}" oninput="updateStudentName(${s.id}, this.value)" />
-        <select onchange="updateStudentSpec(${s.id}, this.value)">
-          <option value="ALIMENTOS" ${s.especialidad === "ALIMENTOS" ? "selected" : ""}>ALIMENTOS</option>
-          <option value="ELECTRO" ${s.especialidad === "ELECTRO" ? "selected" : ""}>ELECTRO</option>
-          <option value="NAVAL" ${s.especialidad === "NAVAL" ? "selected" : ""}>NAVAL</option>
-        </select>
-        <select onchange="updateStudentCourse(${s.id}, this.value)">
-          <option value="7° 1°" ${s.curso === "7° 1°" ? "selected" : ""}>7° 1°</option>
-          <option value="7° 2°" ${s.curso === "7° 2°" ? "selected" : ""}>7° 2°</option>
-          <option value="7° 3°" ${s.curso === "7° 3°" ? "selected" : ""}>7° 3°</option>
-          <option value="7° 4°" ${s.curso === "7° 4°" ? "selected" : ""}>7° 4°</option>
-        </select>
+        <div class="row-selects">
+          <select onchange="updateStudentSpec(${s.id}, this.value)">
+            <option value="ALIMENTOS" ${s.especialidad === "ALIMENTOS" ? "selected" : ""}>ALIMENTOS</option>
+            <option value="ELECTRO" ${s.especialidad === "ELECTRO" ? "selected" : ""}>ELECTRO</option>
+            <option value="NAVAL" ${s.especialidad === "NAVAL" ? "selected" : ""}>NAVAL</option>
+          </select>
+          <select onchange="updateStudentCourse(${s.id}, this.value)">
+            <option value="7° 1°" ${s.curso === "7° 1°" ? "selected" : ""}>7° 1°</option>
+            <option value="7° 2°" ${s.curso === "7° 2°" ? "selected" : ""}>7° 2°</option>
+            <option value="7° 3°" ${s.curso === "7° 3°" ? "selected" : ""}>7° 3°</option>
+            <option value="7° 4°" ${s.curso === "7° 4°" ? "selected" : ""}>7° 4°</option>
+          </select>
+        </div>
       </div>
     `
     )
@@ -149,6 +241,8 @@ window.toggleStudent = (id, checked) => {
   const s = STUDENTS.find((x) => x.id === id);
   if (s) {
     s.active = checked;
+    const activeCount = STUDENTS.filter((x) => x.active).length;
+    modalCount.textContent = `${activeCount} de ${STUDENTS.length} activos`;
     renderSheets();
   }
 };
@@ -177,11 +271,22 @@ window.updateStudentCourse = (id, val) => {
   }
 };
 
-document.getElementById("btnEditList").addEventListener("click", () => {
+// Eventos del drawer de configuración
+document.getElementById("btnOpenConfig").addEventListener("click", () => {
+  configDrawer.classList.add("open");
+});
+const closeConfig = () => configDrawer.classList.remove("open");
+document.getElementById("btnCloseConfig").addEventListener("click", closeConfig);
+document.getElementById("btnApplyConfig").addEventListener("click", closeConfig);
+configDrawer.addEventListener("click", (e) => {
+  if (e.target === configDrawer) closeConfig();
+});
+
+// Eventos del modal de lista
+document.getElementById("btnOpenList").addEventListener("click", () => {
   editorModal.classList.add("open");
   renderEditorList();
 });
-
 const closeModal = () => editorModal.classList.remove("open");
 document.getElementById("btnCloseModal").addEventListener("click", closeModal);
 document.getElementById("btnDoneModal").addEventListener("click", closeModal);
@@ -212,16 +317,21 @@ document.getElementById("btnSelectAll").addEventListener("click", () => {
 });
 
 [
-  filterCourse,
+  layoutPreset,
+  stylePreset,
+  colorMode,
   copiesInput,
-  rowsSelect,
-  fontSelect,
-  borderSelect,
+  filterCourse,
+  fontScale,
+  cutBorder,
+  headerText,
   separateCourses,
   showCourse,
 ].forEach((el) => {
   el.addEventListener("change", renderSheets);
   el.addEventListener("input", renderSheets);
 });
+
+window.addEventListener("resize", fitSheetsToViewport);
 
 renderSheets();
