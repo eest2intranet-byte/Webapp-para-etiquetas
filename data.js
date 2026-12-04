@@ -1,5 +1,5 @@
 // Datos completos extraídos de 1°-7° LISTAS 2026 T2.xlsx (hojas de 7° año)
-const STUDENTS = [
+window.STUDENTS = [
   {
     "id": 1,
     "active": true,
