@@ -56,16 +56,9 @@
         .replace(/"/g, "&quot;");
     }
 
-    function getNameSizeClass(name) {
-      if (name.length > 32) return "name-xl";
-      if (name.length > 25) return "name-long";
-      return "";
-    }
-
     function buildCardHtml(item, style, eyebrow, includeCourse) {
       const icon = SPEC_ICONS[item.especialidad] || "";
       const badgeText = includeCourse ? `${item.especialidad} · ${item.curso}` : item.especialidad;
-      const nameClass = getNameSizeClass(item.nombre);
       const eyebrowHtml = eyebrow ? `<div class="card-eyebrow">${escapeHtml(eyebrow)}</div>` : "";
 
       if (style === "style-tech") {
@@ -75,7 +68,7 @@
               <div class="tech-rail">${icon}</div>
               <div class="tech-content">
                 ${eyebrowHtml}
-                <div class="card-name ${nameClass}">${escapeHtml(item.nombre)}</div>
+                <div class="card-name">${escapeHtml(item.nombre)}</div>
                 <div class="card-badge">${escapeHtml(badgeText)}</div>
               </div>
             </div>
@@ -87,7 +80,7 @@
         <div class="label-cell spec-${item.especialidad}">
           <div class="card-inner">
             ${eyebrowHtml}
-            <div class="card-name ${nameClass}">${escapeHtml(item.nombre)}</div>
+            <div class="card-name">${escapeHtml(item.nombre)}</div>
             <div class="card-badge">${icon}<span>${escapeHtml(badgeText)}</span></div>
           </div>
         </div>
@@ -116,7 +109,7 @@
       const layout = LAYOUTS[layoutPreset.value] || LAYOUTS["land-2x5"];
       const style = stylePreset.value;
       const mode = colorMode.value;
-      const copies = Math.max(1, Math.min(12, parseInt(copiesInput.value, 10) || 3));
+      const copies = Math.max(1, Math.min(12, parseInt(copiesInput.value, 10) || 2));
       const courseVal = filterCourse.value;
       const fontClass = fontScale.value;
       const borderClass = cutBorder.value;
