@@ -193,7 +193,7 @@
               <div class="sheet-caption">Hoja ${idx + 1} de ${pages.length} · ${escapeHtml(page.label)}</div>
               <div class="sheet-scale-box">
                 <section class="${sheetClasses}">
-                  <div class="sheet-grid ${borderClass}" style="grid-template-columns: repeat(${layout.cols}, 1fr); grid-template-rows: repeat(${layout.rows}, 1fr);">
+                  <div class="sheet-grid ${borderClass}" style="grid-template-columns: repeat(${layout.cols}, minmax(0, 1fr)); grid-template-rows: repeat(${layout.rows}, minmax(0, 1fr));">
                     ${cells.join("")}
                   </div>
                 </section>
